@@ -1,0 +1,17 @@
+RewriteEngine On
+
+# Force SSL (HTTPS) for all requests
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Dynamic URL Rewrite for various paths
+# Excludes files with certain extensions from being rewritten
+RewriteCond %{REQUEST_URI} !\.(jpg|jpeg|png|gif|css|js|html)$ [NC]
+RewriteRule ^api/([a-zA-Z0-9_/-]+)$ /?q=$1 [L,QSA]
+RewriteRule ^([a-zA-Z0-9_/-]+)$ /?url=$1 [L,QSA]
+
+# Set cache expiration time for image files
+<FilesMatch "\.(jpg|jpeg|png|gif)$">
+    ExpiresActive on
+    ExpiresDefault "access plus 1 year"
+</FilesMatch>

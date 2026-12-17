@@ -1,0 +1,953 @@
+<?php
+$states = $data["states"];
+
+$lgl = $data["ledger_groups"];
+$report_config = json_decode($data["report_config"]["DATA_SETS"], TRUE);
+
+function checked($point, $report_config) {
+    echo ReportConfig::isRreportConfig($point, $report_config) ? ' checked ' . ' value="1" ' : ' value="0" ';
+}
+
+require view_path . "/global/head.php";
+?>
+<div class="page-wrapper">
+    <div class="content" style="padding: 0px; border-radius: 0px;">
+        <div class="page-header" style="padding: 24px <?= settings::getSetting(settings::SIDEBAR) ? '24px' : '0px' ?> 0px <?= settings::getSetting(settings::SIDEBAR) ? '24px' : '0px' ?>; margin-bottom: 0px;">
+            <div class="add-item d-flex">
+                <div class="page-title">
+                    <h4>Ledger List</h4>
+                    <h6>Manage your ledger credit limit report</h6>
+                </div>
+            </div>
+            <ul class="table-top-head">
+                <li class="me-2">
+                    <a data-bs-toggle="tooltip" data-bs-placement="top" title="Pdf"><img src="/assets/img/icons/pdf.svg" alt="img"></a>
+                </li>
+                <li class="me-2">
+                    <a data-bs-toggle="tooltip" data-bs-placement="top" title="Excel"><img src="/assets/img/icons/excel.svg" alt="img"></a>
+                </li>
+                <li class="me-2">
+                    <a data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh"><i class="ti ti-refresh"></i></a>
+                </li>
+                <li class="me-2">
+                    <a data-bs-toggle="tooltip" data-bs-placement="top" title="Collapse" id="collapse-header"><i class="ti ti-chevron-up"></i></a>
+                </li>
+            </ul>
+            <div class="page-btn">
+                <a href="javascript:void(0);" class="btn btn-primary" id="add_ledger_btn"><i class="ti ti-circle-plus me-1"></i>Add New</a>
+            </div>
+        </div>
+        <div class="row sales-cards" style="padding: <?= settings::getSetting(settings::SIDEBAR) ? '20px 20px 0px 20px' : '10px 0px 0px 0px' ?>">
+            <div class="col-xl-6 col-sm-6 col-6">
+                <div class="card d-flex align-items-center justify-content-between default-cover mb-4" style="padding: 23px;">
+                    <div>
+                        <h6>Total Legder</h6>
+                        <h3><span class="counters">0</span></h3>
+                        <p class="sales-range"><span class="text-success"><i data-feather="chevron-up" class="feather-16"></i>48%&nbsp;</span>increase compare to last week</p>
+                    </div>
+                    <img src="/assets/img/icons/weekly-earning.svg" alt="img">
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-sm-6 col-12">
+                <div class="card color-info bg-secondary mb-4 text-end">
+                    <img src="/assets/img/icons/purchased-earnings.svg" alt="img">
+                    <h3 class="counters">0</h3>
+                    <p>Total Debit</p>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-sm-6 col-12">
+                <div class="card color-info bg-secondary mb-4 text-end">
+                    <img src="/assets/img/icons/purchased-earnings.svg" alt="img">
+                    <h3 class="counters">0</h3>
+                    <p>Total Credit</p>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-sm-6 col-12">
+                <div class="card color-info bg-primary mb-4 text-end">
+                    <img src="/assets/img/icons/total-sales.svg" alt="img">
+                    <h3 class="counters">0</h3>
+                    <p>Total Balance</p>
+                </div>
+            </div>
+        </div>
+        <div class="card" style="margin-bottom: 0px; border-radius: 0px;">
+            <div class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3">
+                <div class="search-set">
+                    <div class="search-input">
+                        <span class="btn-searchset"><i class="ti ti-search fs-14 feather-search"></i></span>
+                    </div>
+                </div>
+                <div class="d-flex table-dropdown my-xl-auto right-content align-items-center flex-wrap row-gap-3">
+         
+
+                    <div class="layout-hide-box" style="margin-left: 10px;">
+                        <a href="javascript:void(0);" class="me-3 layout-box"><i data-feather="layout" class="feather-search"></i></a>
+
+                        <form id="table_cloumns">
+                            <div class="layout-drop-item card">
+                                <div class="drop-item-head">
+                                    <h5>Want to manage report?</h5>
+                                    <p>Please drag and drop your column to reorder your table and enable see option as you want.</p>
+                                </div>
+                                <ul>
+                                    <li>
+                                        <div class="status-toggle modal-status d-flex justify-content-between align-items-center">
+                                            <span class="status-label"><i data-feather="menu" class="feather-menu"></i>Serial No</span>
+                                            <input type="checkbox" id="option0" name="0" data-column="0" class="check" <?= checked(0, $report_config) ?>>
+                                            <label for="option0" class="checktoggle">	</label>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="status-toggle modal-status d-flex justify-content-between align-items-center">
+                                            <span class="status-label"><i data-feather="menu" class="feather-menu"></i>Image</span>
+                                            <input type="checkbox" id="option1" name="1" data-column="1" class="check" <?= checked(1, $report_config) ?>>
+                                            <label for="option1" class="checktoggle">	</label>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="status-toggle modal-status d-flex justify-content-between align-items-center">
+                                            <span class="status-label"><i data-feather="menu" class="feather-menu"></i>Name</span>
+                                            <input type="checkbox" id="option2" name="2" data-column="2" class="check" <?= checked(2, $report_config) ?>>
+                                            <label for="option2" class="checktoggle">	</label>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="status-toggle modal-status d-flex justify-content-between align-items-center">
+                                            <span class="status-label"><i data-feather="menu" class="feather-menu"></i>Alias</span>
+                                            <input type="checkbox" id="option3" name="3" data-column="3" class="check" <?= checked(3, $report_config) ?>>
+                                            <label for="option3" class="checktoggle">	</label>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="status-toggle modal-status d-flex justify-content-between align-items-center">
+                                            <span class="status-label"><i data-feather="menu" class="feather-menu"></i>Group</span>
+                                            <input type="checkbox" id="option4" name="4" data-column="4" class="check" <?= checked(4, $report_config) ?>>
+                                            <label for="option4" class="checktoggle">	</label>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="status-toggle modal-status d-flex justify-content-between align-items-center">
+                                            <span class="status-label"><i data-feather="menu" class="feather-menu"></i>Debit</span>
+                                            <input type="checkbox" id="option5" name="5" data-column="5" class="check" <?= checked(5, $report_config) ?>>
+                                            <label for="option5" class="checktoggle">	</label>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="status-toggle modal-status d-flex justify-content-between align-items-center">
+                                            <span class="status-label"><i data-feather="menu" class="feather-menu"></i>Credit</span>
+                                            <input type="checkbox" id="option6" name="6" data-column="6" class="check" <?= checked(6, $report_config) ?>>
+                                            <label for="option6" class="checktoggle">	</label>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="status-toggle modal-status d-flex justify-content-between align-items-center">
+                                            <span class="status-label"><i data-feather="menu" class="feather-menu"></i>CrDr</span>
+                                            <input type="checkbox" id="option7" name="7" data-column="7" class="check" <?= checked(7, $report_config) ?>>
+                                            <label for="option7" class="checktoggle">	</label>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="status-toggle modal-status d-flex justify-content-between align-items-center">
+                                            <span class="status-label"><i data-feather="menu" class="feather-menu"></i>Balance</span>
+                                            <input type="checkbox" id="option8" name="8" data-column="8" class="check" <?= checked(8, $report_config) ?>>
+                                            <label for="option8" class="checktoggle">	</label>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="status-toggle modal-status d-flex justify-content-between align-items-center">
+                                            <span class="status-label"><i data-feather="menu" class="feather-menu"></i>Actions</span>
+                                            <input type="checkbox" id="option9" name="9" data-column="9" class="check" <?= checked(9, $report_config) ?>>
+                                            <label for="option9" class="checktoggle">	</label>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <button type="submit" class="btn btn-submit w-100" id="btn_column_datasets">Submit</button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table datatable">
+                        <thead class="thead-light">
+                            <tr>
+                                <th class="text-center" style="width: 20px">Sl No</th>
+                                <th>Ledger Name</th>
+                                <th style="width: 25px">Credit Limit</th>
+                                <th class="text-end" style="width: 25px">Debit</th>
+                                <th class="text-end" style="width: 25px">Credit</th>
+                                <th class="text-end" style="width: 25px">Balance</th>
+                                <th style="width: 25px">Cr/Dr</th>
+                                <th class="no-sort text-center" style="width: 25px">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <?php require view_path . "/global/company_footer.php"; ?>
+</div>
+
+<form id="ledger_form">
+    <div class="offcanvas offcanvas-end" id="create_update_offcanvas" style="max-width: 550px">
+        <div class="offcanvas-header d-flex align-items-center justify-content-between bg-dark">
+            <div>
+                <h3 class="mb-1 text-white">Create & Update Legder</h3>
+                <p class="text-light">Add new ledger or modify existing ones easily.</p>
+            </div>
+            <a href="javascript:void(0);" class="custom-btn-close d-flex align-items-center justify-content-center text-white" data-bs-dismiss="offcanvas"><i class="ti ti-x"></i></a>
+        </div>
+        <div class="themecard-body offcanvas-body">
+            <div class="row">
+                <div class="mb-3 col-12">
+                    <label class="form-label">Ledger Name<span class="text-danger ms-1">*</span></label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("LEDGER_NAME", NULL) ?> oninput="this.value = this.value.toUpperCase()">
+                </div>
+                <div class="mb-3 col-12">
+                    <label class="form-label">Ledger Alias</label>
+                    <input type="text" class="form-control"  <?= Session::getTextFieldValue("LEDGER_ALIAS", NULL) ?>>
+                </div>
+                <div class="mb-3 col-12 col-sm-6">
+                    <label class="form-label">Ledger Group</label>
+                    <select <?= Session::getTextFieldValue("CHILD_GROUP_ID", NULL) ?>>
+                        <option selected value="">Choose Ledger Group</option>
+                        <?php
+                        foreach ($lgl as $l) {
+                            ?>
+                            <option value="<?= $l["ID"] ?>"><?= $l["GROUP_NAME"] ?></option>
+                            <?php
+                        }
+                        ?>
+                    </select>
+                </div>
+                <div class="mb-3 col-12 col-sm-6">
+                    <label class="form-label">Nature</label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("NATURE", NULL) ?> readonly>
+                </div>
+                <div class="mb-3 col-12">
+                    <label class="form-label">Address</label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("ADDRESS", NULL) ?> oninput="this.value = this.value.toUpperCase();">
+                </div>
+                <div class="mb-3 col-12 col-sm-4">
+                    <label class="form-label">City</label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("CITY", NULL) ?> oninput="this.value = this.value.toUpperCase();">
+                </div>
+                <div class="mb-3 col-12 col-sm-4">
+                    <label class="form-label">State</label>
+                    <?php if (count($states) > 0) { ?>
+                        <select id="STATE_ID">
+                            <option value="">Select State</option>
+                            <?php foreach ($states as $state) { ?>
+                                <option value="<?= $state["ID"] ?>"><?= $state["PLACE_NAME"] ?></option>
+                            <?php } ?>
+                        </select>
+                        <input type="hidden" name="STATE" id="STATE" value=""/>
+                        <input type="hidden" name="STATE_CODE" id="STATE_CODE" value="0"/>
+                    <?php } else { ?>
+                        <input type="text" class="form-control" <?= Session::getTextFieldValue("STATE", NULL) ?> oninput="this.value = this.value.toUpperCase();">
+                    <?php } ?>
+                </div>
+                <div class="mb-3 col-12 col-sm-4">
+                    <label class="form-label">Zip</label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("ZIP", NULL) ?> oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                </div>
+                
+                
+                <?php if (settings::getTaxType()=="GST") { ?>
+                <div class="mb-3 col-12 col-sm-6">
+                    <label class="form-label">Gst No</label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("GSTN", NULL) ?> oninput="this.value = this.value.toUpperCase();">
+                </div>
+                                <?php } ?>
+                
+                                <?php if (settings::getSetting(settings::LEDGER_PAN_NO)) { ?>
+
+                <div class="mb-3 col-12 col-sm-6">
+                    <label class="form-label">Pan No</label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("PAN_IT_NO", NULL) ?> oninput="this.value = this.value.toUpperCase();">
+                </div>
+                                <?php } ?>
+                
+                
+                <div class="mb-3 col-12 col-sm-6">
+                    <label class="form-label">Phone No</label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("PHONE_NO", NULL) ?> oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                </div>
+                
+                <?php if (settings::getSetting(settings::LEDGER_EMAIL)) { ?>
+                <div class="mb-3 col-12 col-sm-6">
+                    <label class="form-label">Email Id</label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("EMAIL", NULL) ?> oninput="this.value = this.value.toLowerCase();">
+                </div>
+                <?php } ?>
+                
+                <?php if (settings::getSetting(settings::LEDGER_SALE_TAX_NO)) { ?>
+                <div class="mb-3 col-12 col-sm-6">
+                    <label class="form-label">Sales Tax Number</label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("SALES_TAX_NO", NULL) ?> oninput="this.value = this.value.toLowerCase();">
+                </div>
+                <?php } ?>
+                
+                <?php if (settings::getSetting(settings::LEDGER_CST_NO)) { ?>
+                <div class="mb-3 col-12 col-sm-6">
+                    <label class="form-label">CST Number</label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("CST_NO", NULL) ?> oninput="this.value = this.value.toLowerCase();">
+                </div>
+                <?php } ?>
+                
+                <?php if (settings::getSetting(settings::LEDGER_LICENCE_NO)) { ?>
+                <div class="mb-3 col-12 col-sm-6">
+                    <label class="form-label">License Number</label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("LICENCE_NO", NULL) ?> oninput="this.value = this.value.toLowerCase();">
+                </div>
+                <?php } ?>
+                
+                <?php if (settings::getSetting(settings::LEDGER_B_DAY)) { ?>
+                <div class="mb-3 col-12 col-sm-6">
+                    <label class="form-label">Birth Date</label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("B_DAY", NULL) ?> oninput="this.value = this.value.toLowerCase();">
+                </div>
+                <?php } ?>
+                
+                <?php if (settings::getSetting(settings::LEDGER_A_DAY)) { ?>
+                <div class="mb-3 col-12 col-sm-6">
+                    <label class="form-label">Anniversary Date</label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("A_DAY", NULL) ?> oninput="this.value = this.value.toLowerCase();">
+                </div>
+                <?php } ?>
+                
+                <?php if (settings::getSetting(settings::LEDGER_MEMBERSHIP_ISSUED)) { ?>
+                <div class="mb-3 col-12 col-sm-6">
+                    <label class="form-label">Membership Issue Date</label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("MEMBERSHIP_ISSUED", NULL) ?> oninput="this.value = this.value.toLowerCase();">
+                </div>
+                <?php } ?>
+                
+                <?php if (settings::getSetting(settings::LEDGER_MEMBERSHIP_EXPIRY)) { ?>
+                <div class="mb-3 col-12 col-sm-6">
+                    <label class="form-label">Membership Expiry Date</label>
+                    <input type="text" class="form-control" <?= Session::getTextFieldValue("MEMBERSHIP_EXPIRY", NULL) ?> oninput="this.value = this.value.toLowerCase();">
+                </div>
+                <?php } ?>
+                
+                <div class="mb-3 col-12">
+                    <label class="form-label">Opening Balance :</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" <?= Session::getTextFieldValue("OPENING_BALANCE", NULL) ?>  oninput="validateDecimal(event)"/>
+                        <select class="form-control" style="width: 40px !important" <?= Session::getTextFieldValue("CRDR", NULL) ?>>
+                            <option value="CR">CR</option>
+                            <option value="DR">DR</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <input type="hidden" name="ID" id="ID" value="0"/>
+        <input type="hidden" name="INVENTORY_VALUE" id="INVENTORY_VALUE" value="YES"/>
+        <input type="hidden" name="COST_CENTER" id="COST_CENTER" value="YES"/>
+        <input type="hidden" name="GST_APPLICABLE" id="GST_APPLICABLE" value="NO"/>
+        <input type="hidden" name="MAINTAIN_OUTSTANDING" id="MAINTAIN_OUTSTANDING" value="NO"/>
+        <input type="hidden" <?= Session::getTextFieldValue("PARENT_GROUP_ID", NULL) ?>/>
+        <input type="hidden" <?= Session::getTextFieldValue("HAS_ADDRESS", NULL) ?>/>
+        <div class="p-3 pt-0">
+            <div class="row gx-3">
+                <div class="col-6">
+                    <a href="javascript:void(0);" data-bs-dismiss="offcanvas" class="btn btn-light close-theme w-100" 
+                       role="button" aria-label="Reset Settings">
+                        <i class="ti ti-x me-1"></i>Close
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="javascript:void(0);" id="submitbutton" class="btn btn-primary w-100" 
+                       role="button" aria-label="Submit Selection">
+                        <i class="ti ti-check me-1"></i>Submit
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="sidebar-themesettings offcanvas offcanvas-end" id="upload_image_offcanvas">
+    <div class="offcanvas-header d-flex align-items-center justify-content-between bg-dark">
+        <div>
+            <h3 class="mb-1 text-white">Upload Image</h3>
+            <p class="text-light">Add new ledger or modify existing ones easily.</p>
+        </div>
+        <a href="javascript:void(0);" class="custom-btn-close d-flex align-items-center justify-content-center text-white"  data-bs-dismiss="offcanvas"><i class="ti ti-x"></i></a>
+    </div>
+    <div class="themecard-body offcanvas-body">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="input-blocks image-upload-down">
+                    <label>Upload Image</label>
+                    <div class="image-upload download">
+                        <input type="file" name="image_link" id="fileupload" onchange="loadFile(event)" multiple>
+                        <div class="image-uploads">
+                            <img src="/assets/img/download-img.png" alt="img">
+                            <h4>Drag and drop a <span>file to upload</span></h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-12" id="imageupload">
+                <div class="add-choosen">
+                    <div class="phone-img" style="margin-left: 0px; width: 100%; margin-top: 5px; height: 100%;">
+                        <img id="image_pre" style="max-width: 100%" src="/assets/img/products/phone-add-2.png" alt="image">
+                        <a href="javascript:void(0);"><i data-feather="x" class="x-square-add remove-product"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <input type="hidden" name="ID" id="IMAGE_ID" value="0"/>
+    <div class="p-3 pt-0">
+        <div class="row gx-3">
+            <div class="col-6">
+                <a href="javascript:void(0);" id="resetbutton" class="btn btn-light close-theme w-100" 
+                   role="button" aria-label="Reset Settings">
+                    <i class="ti ti-restore me-1"></i>Reset
+                </a>
+            </div>
+            <div class="col-6">
+                <a href="javascript:void(0);" id="imagesubmitbutton" class="btn btn-primary w-100" 
+                   role="button" aria-label="Submit Selection">
+                    Update Image
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="ledger_opening_update_form">
+    <div class="sidebar-themesettings offcanvas offcanvas-end" id="update_ledger_opening_offcanvas">
+        <div class="offcanvas-header d-flex align-items-center justify-content-between bg-dark">
+            <div>
+                <h3 class="mb-1 text-white">Ledger opening balance</h3>
+                <p class="text-light">Legder opening modify existing ones easily.</p>
+            </div>
+            <a href="javascript:void(0);" class="custom-btn-close d-flex align-items-center justify-content-center text-white"  data-bs-dismiss="offcanvas"><i class="ti ti-x"></i></a>
+        </div>
+        <div class="themecard-body offcanvas-body">
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <label class="form-label">Ledger Name :</label>
+                    <input type="text" class="form-control" id="OP_LEDGER_NAME" readonly/>
+                </div>
+                <div class="col-12 mb-3">
+                    <label class="form-label">Ledger Group :</label>
+                    <input type="text" class="form-control" id="OP_LEDGER_GROUP" readonly/>
+                </div>
+                <div class="col-12 mb-3">
+                    <label class="form-label">Opening Balance :</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="OPENING_BALANCE" id="OP_OPENING_BALANCE" oninput="validateDecimal(event)"/>
+                        <select class="form-control" style="width: 40px" name="CRDR" id="OP_CRDR">
+                            <option value="CR">CR</option>
+                            <option value="DR">DR</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <input type="hidden" id="OP_ID" name="ID"/>
+        <input type="hidden" id="OP_LEDGER_ID" name="LEDGER_ID"/>
+        <div class="p-3 pt-0">
+            <div class="row gx-3">
+                <div class="col-6">
+                    <a href="javascript:void(0);" id="resetbutton" class="btn btn-light close-theme w-100" 
+                       role="button" aria-label="Reset Settings">
+                        <i class="ti ti-restore me-1"></i>Reset
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="javascript:void(0);" id="submitopeningbutton" class="btn btn-primary w-100" 
+                       role="button" aria-label="Submit Selection">
+                        <i class="ti ti-check me-1"></i>Submit  <!-- Changed to 'check' icon -->
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<?php require view_path . "/global/footer.php"; ?>
+<script>
+    let stateList = <?php echo json_encode($states); ?>;
+    let masterList = [];
+    let groupList = <?php echo json_encode($lgl); ?>;
+    let selectizeLedgerGroup;
+    let selectizeState;
+
+    $(document).ready(() => {
+        $('#CHILD_GROUP_ID').selectize(setSelectizeOptions);
+        selectizeLedgerGroup = $('#CHILD_GROUP_ID')[0].selectize;
+
+        selectizeLedgerGroup.on('change', (value) => {
+            console.log('Selected value:', value);
+            changeLegderGroup(value);
+            $("#INVENTORY_VALUE").focus();
+        });
+
+        if (stateList) {
+            $('#STATE_ID').selectize(setSelectizeOptions);
+            selectizeState = $('#STATE_ID')[0].selectize;
+
+            selectizeState.on('change', (value) => {
+                console.log('Selected value:', value);
+                let data = stateList.find((item) => parseInt(item.ID) === parseInt(value));
+                if (data) {
+                    $("#STATE").val(data.PLACE_NAME);
+                    $("#STATE_CODE").val(data.PLACE_CODE);
+                }
+            });
+        }
+
+        setupFormKeyEvents("#ledger_form", "#submitbutton");
+        setupFormKeyEvents("#ledger_address_update_form", "#submitaddressbutton");
+        setupFormKeyEvents("#ledger_opening_update_form", "#submitopeningbutton");
+
+        $("#create_update_offcanvas").on('shown.bs.offcanvas', () => {
+            $("#LEDGER_NAME").focus();
+        });
+
+        $("#address_update_offcanvas").on('shown.bs.offcanvas', () => {
+            $("#ADDRESS").focus();
+        });
+
+        $("#update_ledger_opening_offcanvas").on('shown.bs.offcanvas', () => {
+            $("#OPENING_BALANCE").focus();
+        });
+
+        load_all_data();
+        open_ledger_create_form();
+        update_image();
+        create_ledger_master();
+        update_ledger_address();
+        update_ledger_opening();
+        
+        
+    });
+
+    const create_ledger_master = () => {
+        $(document).on("click", "#submitbutton", (e) => {
+            e.preventDefault();
+            $("#submitbutton").prop('disabled', true);
+            if (checkIsEmpty("#LEDGER_NAME")) {
+                toastr.error("Ledger name field is required!", "Form Validation", {closeButton: true, tapToDismiss: false});
+                $("#submitbutton").prop('disabled', false);
+                return;
+            }
+            if (checkIsEmpty("#CHILD_GROUP_ID")) {
+                toastr.error("Ledger group field is required!", "Form Validation", {closeButton: true, tapToDismiss: false});
+                selectizeLedgerGroup.focus();
+                $("#submitbutton").prop('disabled', false);
+                return;
+            }
+
+            $("#OPENING_BALANCE").val($("#OPENING_BALANCE").val() === "" ? "0" : parseFloat($("#OPENING_BALANCE").val()));
+
+            $.ajax({
+                url: "/api/ledger/create",
+                type: "POST",
+                data: $("#ledger_form").serialize(),
+                headers: {
+                    'Authorization': 'Bearer <?= Session::getAppKey() ?>',
+                    'mid': '<?= Session::getCompanyId() ?>',
+                    'uid': <?= Session::getAppUserId() ?>,
+                    'channel': 'WEB',
+                    'request-on': Date.now()
+                },
+                success: (resp) => {
+                    let json = JSON.parse(resp);
+                    let success = parseInt(json.SUCCESS);
+                    if (success > 0) {
+                        $("#ledger_form")[0].reset();
+                        selectizeLedgerGroup.setValue("");
+                        $("#create_update_offcanvas").offcanvas('hide');
+                        $("#submitbutton").prop('disabled', false);
+                        load_all_data();
+                        toastr.success("Ledger form submitted successfully", "Success", {closeButton: true, tapToDismiss: false});
+                    } else {
+                        // Handle API success=false case
+                        $("#submitbutton").prop('disabled', false);
+                        let errorMsg = json.MESSAGE || "Failed to create ledger";
+                        toastr.error(errorMsg, "Error", {closeButton: true, tapToDismiss: false});
+                    }
+                },
+                error: (xhr, status, error) => {
+                    $("#submitbutton").prop('disabled', false);
+                    let errorMsg = "An error occurred while processing your request";
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        errorMsg = xhr.responseJSON.message;
+                    } else if (xhr.statusText) {
+                        errorMsg = xhr.statusText;
+                    }
+                    toastr.error(errorMsg, "Error", {closeButton: true, tapToDismiss: false});
+                }
+            });
+        });
+    };
+
+    const update_ledger_address = () => {
+        $(document).on("click", "#submitaddressbutton", (e) => {
+            e.preventDefault();
+            $("#submitaddressbutton").prop('disabled', true);
+            $.ajax({
+                url: "/api/ledger/create",
+                type: "POST",
+                data: $("#ledger_address_update_form").serialize(),
+                headers: {
+                    'Authorization': 'Bearer <?= Session::getAppKey() ?>',
+                    'mid': '<?= Session::getCompanyId() ?>',
+                    'uid': <?= Session::getAppUserId() ?>,
+                    'channel': 'WEB',
+                    'request-on': Date.now()
+                },
+                success: (resp) => {
+                    let json = JSON.parse(resp);
+                    let success = parseInt(json.SUCCESS);
+                    if (success > 0) {
+                        $("#ledger_address_update_form")[0].reset();
+                        $("#address_update_offcanvas").offcanvas('hide');
+                        $("#submitaddressbutton").prop('disabled', false);
+                        load_all_data();
+                        toastr.success("Ledger address form submitted successfully", "Success", {closeButton: true, tapToDismiss: false});
+                    } else {
+                        // Handle API success=false case
+                        $("#submitaddressbutton").prop('disabled', false);
+                        let errorMsg = json.MESSAGE || "Failed to update ledger address";
+                        toastr.error(errorMsg, "Error", {closeButton: true, tapToDismiss: false});
+                    }
+                },
+                error: (xhr, status, error) => {
+                    $("#submitaddressbutton").prop('disabled', false);
+                    let errorMsg = "An error occurred while processing your request";
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        errorMsg = xhr.responseJSON.message;
+                    } else if (xhr.statusText) {
+                        errorMsg = xhr.statusText;
+                    }
+                    toastr.error(errorMsg, "Error", {closeButton: true, tapToDismiss: false});
+                }
+            });
+        });
+    };
+
+    const update_ledger_opening = () => {
+        $(document).on("click", "#submitopeningbutton", (e) => {
+            e.preventDefault();
+            $("#submitopeningbutton").attr("disabled", true);
+
+            let id = $("#OP_ID").val();
+            let leg_id = $("#OP_LEDGER_ID").val();
+            let crdr = $("#CRDR").val();
+            let credit = 0;
+            let debit = 0;
+
+            if (crdr === "CR") {
+                credit = $("#OPENING_BALANCE").val();
+            }
+            if (crdr === "DR") {
+                debit = $("#OPENING_BALANCE").val();
+            }
+            $.ajax({
+                url: "/api/ledger/update_opening_balance",
+                type: "POST",
+                data: {ID: id, LEDGER_ID: leg_id, DEBIT: debit, CREDIT: credit, CRDR: crdr},
+                headers: {
+                    'Authorization': 'Bearer <?= Session::getAppKey() ?>',
+                    'mid': '<?= Session::getCompanyId() ?>',
+                    'uid': <?= Session::getAppUserId() ?>,
+                    'channel': 'WEB',
+                    'request-on': Date.now(),
+                    'contentType': 'application/json'
+                },
+                success: (resp) => {
+                    let json = JSON.parse(resp);
+                    let success = parseInt(json.SUCCESS);
+                    if (success > 0) {
+                        $("#ledger_opening_update_form")[0].reset();
+                        $("#update_ledger_opening_offcanvas").offcanvas('hide');
+                        $("#submitopeningbutton").prop('disabled', false);
+                        load_all_data();
+                        toastr.success("Ledger opening form submitted successfully", "Success", {closeButton: true, tapToDismiss: false});
+                    }
+                },
+                complete: () => {
+                    $("#submitopeningbutton").attr("disabled", false);
+                },
+                error: () => {
+                    $("#submitopeningbutton").attr("disabled", false);
+                }
+            });
+        });
+    };
+
+    const open_ledger_create_form = () => {
+        $(document).on("click", "#add_ledger_btn", () => {
+            $("#ledger_form")[0].reset();
+            selectizeLedgerGroup.setValue("");
+            $("#ID").val(0);
+            $("#PARENT_GROUP_ID").val(0);
+            $("#HAS_ADDRESS").val("");
+            $("#create_update_offcanvas").offcanvas('show');
+        });
+    };
+
+    const update_ledger_btn_click = (id) => {
+        let ledger = masterList.find(item => parseInt(item.ID) === parseInt(id));
+        if (ledger) {
+            $("#LEDGER_NAME").val(ledger.LEDGER_NAME);
+            $("#LEDGER_ALIAS").val(ledger.LEDGER_ALIAS);
+            selectizeLedgerGroup.setValue(ledger.CHILD_GROUP_ID);
+            $("#NATURE").val(ledger.NATURE);
+            $("#INVENTORY_VALUE").val(ledger.INVENTORY_VALUE);
+            $("#COST_CENTER").val(ledger.COST_CENTER);
+            $("#GST_APPLICABLE").val(ledger.GST_APPLICABLE);
+            $("#MAINTAIN_OUTSTANDING").val(ledger.MAINTAIN_OUTSTANDING);
+            $("#PARENT_GROUP_ID").val(ledger.PARENT_GROUP_ID);
+            $("#HAS_ADDRESS").val(ledger.HAS_ADDRESS);
+            $("#ADDRESS").val(ledger.ADDRESS);
+            $("#CITY").val(ledger.CITY);
+
+<?php if (count($states) > 0) { ?>
+                let state = stateList.find((st) => st.PLACE_NAME === ledger.STATE);
+                if (state) {
+                    selectizeState.setValue(state.ID);
+                }
+
+<?php } ?>
+            $("#STATE").val(ledger.STATE);
+            $("#STATE_CODE").val(ledger.STATE_CODE);
+            $("#ZIP").val(ledger.ZIP);
+            $("#GSTN").val(ledger.GSTN);
+            $("#PAN_IT_NO").val(ledger.PAN_IT_NO);
+            $("#PHONE_NO").val(ledger.PHONE_NO);
+            $("#EMAIL").val(ledger.EMAIL);
+
+            // Handle opening balance and CR/DR
+            let openingBalance = parseFloat(ledger.OPENING_BALANCE) || 0;
+            if (openingBalance < 0) {
+                $("#OPENING_BALANCE").val(Math.abs(openingBalance));
+                $("#CRDR").val('CR');
+            } else {
+                $("#OPENING_BALANCE").val(openingBalance);
+                $("#CRDR").val('DR');
+            }
+
+            $("#ID").val(ledger.ID);
+            $("#create_update_offcanvas").offcanvas('show');
+        }
+    };
+
+    const update_opening_btn_click = (id) => {
+        let ledger = masterList.find(item => parseInt(item.ID) === parseInt(id));
+        if (ledger) {
+            $.ajax({
+                url: "/api/ledger/get_opening_by_ledger_id/" + ledger.ID,
+                type: "GET",
+                headers: {
+                    'Authorization': 'Bearer <?= Session::getAppKey() ?>',
+                    'mid': <?= Session::getCompanyId() ?>,
+                    'uid': <?= Session::getAppUserId() ?>,
+                    'channel': 'WEB',
+                    'request-on': Date.now()
+                },
+                success: (resp) => {
+                    let json = JSON.parse(resp);
+                    let success = parseInt(json.SUCCESS);
+                    if (success > 0) {
+                        let data = json.RS;
+                        $("#OP_LEDGER_NAME").val(ledger.LEDGER_NAME);
+                        $("#OP_LEDGER_GROUP").val(ledger.CHILD_GROUP_NAME);
+                        $("#OP_ID").val(data.ID);
+                        $("#OP_LEDGER_ID").val(data.LEDGER_ID);
+                        if (data.CRDR === "CR") {
+                            $("#OPENING_BALANCE").val(data.CREDIT);
+                            $("#CRDR").val("CR");
+                        }
+                        if (data.CRDR === "DR") {
+                            $("#OPENING_BALANCE").val(data.DEBIT);
+                            $("#CRDR").val("DR");
+                        }
+                        $("#update_ledger_opening_offcanvas").offcanvas("show");
+                    }
+                }
+            });
+        }
+    };
+
+    const load_all_data = () => {
+        $.ajax({
+            url: "/api/ledger/debtor_and_creditor",
+            type: "GET",
+            headers: {
+                'Authorization': 'Bearer <?= Session::getAppKey() ?>',
+                'mid': <?= Session::getCompanyId() ?>,
+                'uid': <?= Session::getAppUserId() ?>,
+                'channel': 'WEB',
+                'request-on': Date.now()
+            },
+            success: (resp) => {
+                let json = JSON.parse(resp);
+                let success = parseInt(json.SUCCESS);
+                masterList = success > 0 ? json.RS : [];
+                updateDataTable();
+            }
+        });
+    };
+
+    const updateDataTable = () => {
+        let table = $('.datatable').DataTable();
+        table.clear();
+
+        for (let i = 0; i < masterList.length; i++) {
+            let data = masterList[i];
+            let newRow = [
+            i + 1,
+            `<div class="d-flex align-items-center">
+                <a onclick="update_item_image(${data.ID})" class="avatar avatar-md me-2" title="Update Image">
+                    <img src="${!data.IMAGE || data.IMAGE === "" ? "/assets/img/users/user-08.jpg" : data.IMAGE}" alt="${data.LEDGER_NAME}">
+                </a>
+                <a href="/ledger/ledger_statement/${data.UUID}" title="View Statement">
+                    <span class="fw-bold">${data.LEDGER_NAME}</span>
+                    ${data.CHILD_GROUP_NAME !== "" ? `<br/><span class="text-muted small">${data.CHILD_GROUP_NAME}</span>` : ""}
+                </a>
+            </div>`,
+            `<span title="Credit Limit">${parseFloat(data.CREDIT_LIMIT).toLocaleString(undefined, {minimumFractionDigits:2})}</span>`,
+            `<span title="Total Debit">${parseFloat(data.TOTAL_DEBIT).toLocaleString(undefined, {minimumFractionDigits:2})}</span>`,
+            `<span title="Total Credit">${parseFloat(data.TOTAL_CREDIT).toLocaleString(undefined, {minimumFractionDigits:2})}</span>`,
+            `<span title="Balance">${parseFloat(Math.abs(data.BALANCE)).toLocaleString(undefined, {minimumFractionDigits:2})}</span>`,
+            `<span class="badge ${data.CRDR === 'CR' ? 'bg-danger' : 'bg-success'}">${data.CRDR}</span>`,
+            `<td class="text-center">
+                <a class="action-set" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="true" title="Actions">
+                    <i class="fa fa-ellipsis-v" aria-hidden="true"></i>
+                </a>
+                <ul class="dropdown-menu">
+                    <li><a href="/ledger/ledger_statement/${data.UUID}" class="dropdown-item"><i data-feather="file-text" class="info-img"></i> View Statement</a></li>
+                    <li><a href="javascript:void(0);" class="dropdown-item" onclick="update_ledger_btn_click(${data.ID})"><i data-feather="edit-2" class="info-img"></i> Update Ledger</a></li>	
+                    <li><a href="javascript:void(0);" class="dropdown-item" onclick="update_opening_btn_click(${data.ID})"><i data-feather="plus-circle" class="info-img"></i> Update Opening</a></li>	
+                    <li><a href="javascript:void(0);" class="dropdown-item mb-0"><i data-feather="trash" class="info-img"></i> Delete Ledger</a></li>								
+                </ul>
+            </td>`
+        ];
+            table.row.add(newRow).draw().node();
+            table.cell(i, 0).nodes().to$().addClass('text-center');
+            table.cell(i, 2).nodes().to$().addClass('text-end');
+            table.cell(i, 3).nodes().to$().addClass('text-end');
+            table.cell(i, 4).nodes().to$().addClass('text-end');
+            table.cell(i, 5).nodes().to$().addClass('text-end');
+            table.cell(i, 7).nodes().to$().addClass('text-center');
+        }
+        table.draw();
+        feather.replace();
+
+        const invoiceCount = masterList.length;
+        const debitTotalAmount = masterList.reduce((acc, item) => acc + parseFloat(item.TOTAL_DEBIT), 0).toFixed(2);
+        const creditTotalAmount = masterList.reduce((acc, item) => acc + parseFloat(item.TOTAL_CREDIT), 0).toFixed(2);
+        const creditTotalBalance = masterList.reduce((acc, item) => acc + parseFloat(item.BALANCE), 0).toFixed(2);
+        const cr_dr = creditTotalBalance >= 0 ? 'Dr' : 'Cr';
+
+        let amounts = [parseInt(invoiceCount), parseFloat(debitTotalAmount).toFixed(2), parseFloat(creditTotalAmount).toFixed(2), parseFloat(creditTotalBalance).toFixed(2)];
+        $('.counters').each((index, elem) => $(elem).attr('data-count', amounts[index]));
+        countersTimer();
+    };
+
+    const update_item_image = (id) => {
+        let product = masterList.find(item => parseInt(item.ID) === parseInt(id));
+        if (product) {
+            $("#IMAGE_ID").val(product.ID);
+            var output = document.getElementById('image_pre');
+            output.src = product.IMAGE === null || product.IMAGE === "" ? "/assets/img/users/user-08.jpg" : product.IMAGE;
+            $("#upload_image_offcanvas").offcanvas('show');
+        }
+    };
+
+    var loadFile = function (event) {
+        var reader = new FileReader();
+        reader.onload = function () {
+            const output = document.getElementById('image_pre');
+            const phoneImgDiv = document.querySelector('.phone-img');
+            phoneImgDiv.style.display = 'block';
+            output.src = reader.result;
+            console.log(output);
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    };
+
+    const update_image = () => {
+        $("#imagesubmitbutton").off("click").on("click", (e) => {
+            e.preventDefault();
+            let image = $('#image_pre').attr('src');
+            let id = $("#IMAGE_ID").val();
+            if (!image) {
+                toastr.warning("Please upload an image before submitting.", {closeButton: true, tapToDismiss: false});
+                return;
+            }
+            $.ajax({
+                url: '/api/ledger/ledger_image',
+                type: "POST",
+                data: {
+                    IMAGE: image, ID: id
+                },
+                headers: {
+                    'Authorization': 'Bearer <?= Session::getAppKey() ?>',
+                    'mid': '<?= Session::getCompanyId() ?>',
+                    'uid': <?= Session::getAppUserId() ?>,
+                    'channel': 'WEB',
+                    'request-on': Date.now(),
+                    'contentType': 'application/json'
+                },
+                beforeSend: () => {
+                    $("#imagesubmitbutton").text("Please Wait...");
+                },
+                success: (resp) => {
+                    let json = JSON.parse(resp);
+                    let success = parseInt(json.SUCCESS);
+                    console.log("Success:", resp);
+                    if (success > 0) {
+                        toastr.success("Image updated successfully!", {closeButton: true, tapToDismiss: false});
+                        $("#upload_image_offcanvas").offcanvas('hide');
+                        $("#imagesubmitbutton").text("Update Image");
+                        load_all_data();
+                    } else {
+                        toastr.error(json.MASSAGE, {closeButton: true, tapToDismiss: false});
+                        $("#upload_image_offcanvas").offcanvas('hide');
+                        $("#imagesubmitbutton").text("Update Image");
+                    }
+                },
+                error: (xhr, status, error) => {
+                    console.error("Error:", status, error);
+                    toastr.error("An error occurred. Please try again.", {closeButton: true, tapToDismiss: false});
+                    $("#upload_image_offcanvas").offcanvas('hide');
+                    $("#imagesubmitbutton").text("Update Image");
+                }
+            });
+        });
+    };
+
+    const changeLegderGroup = (grpId) => {
+        if (!grpId) {
+            return;
+        }
+        let foundItem = groupList.find(item => item.ID === grpId);
+        if (foundItem) {
+            $("#NATURE").val(foundItem.NATURE);
+            $("#PARENT_GROUP_ID").val(foundItem.PARENT_ID);
+            $("#HAS_ADDRESS").val(foundItem.HAS_ADDRESS);
+        }
+    };
+
+    
+
+</script>

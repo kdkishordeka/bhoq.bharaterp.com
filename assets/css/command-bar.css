@@ -1,0 +1,226 @@
+.command-bar {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+}
+
+body.command-bar-open {
+    overflow: hidden;
+}
+
+.command-bar-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-color: #e5e7eb;
+    color: #475569;
+    white-space: nowrap;
+}
+
+.command-bar-trigger kbd {
+    display: inline-flex;
+    align-items: center;
+    min-height: 20px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 3px 5px;
+}
+
+.command-bar__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.42);
+}
+
+.command-bar__panel {
+    position: relative;
+    width: min(740px, calc(100vw - 24px));
+    margin: 8vh auto 0;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.3);
+    overflow: hidden;
+}
+
+.command-bar__search {
+    display: grid;
+    grid-template-columns: 24px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    min-height: 58px;
+    padding: 0 16px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.command-bar__search i {
+    color: #64748b;
+    font-size: 20px;
+}
+
+.command-bar__search input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    font-size: 16px;
+    color: #111827;
+}
+
+.command-bar__shortcut {
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1;
+    padding: 6px 8px;
+}
+
+.command-bar__results {
+    max-height: min(470px, 70vh);
+    overflow-y: auto;
+}
+
+.command-bar__filters {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.command-bar__filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 8px 10px;
+    white-space: nowrap;
+}
+
+.command-bar__filter:hover,
+.command-bar__filter.is-active {
+    border-color: #1d4ed8;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.command-bar__filter small {
+    color: inherit;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.command-bar__section {
+    position: sticky;
+    top: 45px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 16px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e5e7eb;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: uppercase;
+}
+
+.command-bar__section small {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.command-bar__item {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 16px;
+    color: #111827;
+    text-decoration: none;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.command-bar__item:hover,
+.command-bar__item.is-active {
+    background: #f8fafc;
+    color: #111827;
+}
+
+.command-bar__icon {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #eef2ff;
+    color: #1d4ed8;
+}
+
+.command-bar__title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.command-bar__subtitle {
+    margin-top: 3px;
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.3;
+}
+
+.command-bar__type {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.command-bar__hint,
+.command-bar__empty,
+.command-bar__loading {
+    padding: 22px 16px;
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+}
+
+@media (max-width: 575.98px) {
+    .command-bar__panel {
+        margin-top: 0;
+        width: 100%;
+        min-height: 100vh;
+        border-radius: 0;
+    }
+
+    .command-bar__search {
+        min-height: 64px;
+    }
+
+    .command-bar__item {
+        grid-template-columns: 32px 1fr;
+    }
+
+    .command-bar__type {
+        display: none;
+    }
+}

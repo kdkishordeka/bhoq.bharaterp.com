@@ -1,0 +1,780 @@
+<?php
+$report_config = json_decode($data["report_config"]["DATA_SETS"], TRUE);
+function checked($point, $report_config) {
+    echo Session::isRreportConfig($point, $report_config) ? ' checked ' . ' value="1" ' : ' value="0" ';
+}
+$ledger = $data["ledger"];
+require view_path . "/global/head.php";
+
+$page_name = "Purchase";
+
+?>
+<div class="page-wrapper">
+    <div class="content" style="padding: 0px; border-radius: 0px;">
+        <div class="page-header" style="padding: 10px <?= settings::getSetting(settings::SIDEBAR) ? '10px' : '0px' ?> 0px <?= settings::getSetting(settings::SIDEBAR) ? '10px' : '0px' ?>; margin-bottom: 0px;">
+            <div class="add-item d-flex">
+                <div class="page-title">
+                    <h4><?=$page_name?> Party Wise invoice</h4>
+                    <h6><?= $ledger["LEDGER_NAME"] ?></h6>
+                </div>
+            </div>
+            <ul class="table-top-head">
+                <li class="me-2">
+                    <a data-bs-toggle="tooltip" data-bs-placement="top" title="Pdf" id="generate-pdf"><img src="/assets/img/icons/pdf.svg" alt="img"></a>
+                </li>
+                <li class="me-2">
+                    <a data-bs-toggle="tooltip" data-bs-placement="top" title="Excel" id="generate-excel"><img src="/assets/img/icons/excel.svg" alt="img"></a>
+                </li>
+                <li class="me-2">
+                    <a data-bs-toggle="tooltip" data-bs-placement="top" title="Collapse" id="collapse-header"><i class="ti ti-chevron-up"></i></a>
+                </li>
+            </ul>
+          
+        </div>
+        <div class="row sales-cards" style="padding: <?= settings::getSetting(settings::SIDEBAR) ? '10px 10px 0px 10px' : '10px 0px 0px 0px' ?>">
+                
+                <div class="col-xl-2  col-lg-6 col-md-4 col-sm-6 col-12">
+                    <div class="card color-info bg-primary mb-4">
+                        <h3 class="counters">0.00</h3>
+                        <p>Total Invoice</p>
+                    </div>
+                </div>
+                <div class="col-xl-2  col-lg-6 col-md-4 col-sm-6 col-12">
+                    <div class="card color-info bg-primary mb-4 text-end">
+                        <h3 class="counters">0.00</h3>
+                        <p>Total Qnty</p>
+                    </div>
+                </div>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12">
+                    <div class="card color-info bg-primary mb-4 text-end">
+                        <h3 class="counters">0.00</h3>
+                        <p>Item Total</p>
+                    </div>
+                </div>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12">
+                    <div class="card color-info bg-primary mb-4 text-end">
+                        <h3 class="counters">0.00</h3>
+                        <p>Discount</p>
+                    </div>
+                </div>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12">
+                    <div class="card color-info bg-primary mb-4 text-end">
+                        <h3 class="counters">0.00</h3>
+                        <p>Tax Amount</p>
+                    </div>
+                </div>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12">
+                    <div class="card color-info bg-primary mb-4 text-end">
+                        <h3 class="counters">0.00</h3>
+                        <p>Total Amount</p>
+                    </div>
+                </div>
+            </div>
+        <div class="card no-search" style="margin-bottom: 0px; border-radius: 0px; margin-top: -15px;">
+            <div class="card-header" style="padding: 10px;">
+                <div class="row align-items-end">
+                    <div class="col-lg-10">
+                        <div class="row">
+                            
+
+                            <div class="col-md-3">
+                                <label class="form-label">Choose Date </label>
+                                <div class="input-icon-start position-relative">
+                                    <input type="text" class="form-control date-range bookingrange" id="DURATION_DATE" placeholder="dd/mm/yyyy - dd/mm/yyyy" readonly>
+                                    <span class="input-icon-left">
+                                        <i class="ti ti-calendar"></i>
+                                    </span>
+                                </div>
+                            </div>
+
+
+                            <div class="col-md-3">
+
+
+
+
+                                <label class="form-label">Search</label>
+                                <input type="text" class="form-control" id="search" value=""  placeholder="Search">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2">
+                        <div class="d-flex align-items-end gap-2 justify-content-end">
+                            
+                            
+                            
+
+                            <div class="layout-hide-box">
+                                <a href="javascript:void(0);" class="layout-box" style="margin-left: 10px;"><i data-feather="layout" class="feather-search"></i></a>
+                                <form id="table_columns">
+                                    <div class="layout-drop-item card">
+                                        <div class="drop-item-head">
+                                            <h5>Want to manage report?</h5>
+                                            <p>Please drag and drop your columns to reorder your table and enable/disable visibility as you wish.</p>
+                                        </div>
+                                        <ul id="sortable-columns">
+                                            <?php
+                                            $columns = [
+                                                "Sl No",
+                                                "Date",
+                                                "Invoice No",
+                                                "Party Name",
+                                                "Item Total",
+                                                "Discount",
+                                                "Taxable",
+                                                "Tax Amount",
+                                                "Total Amount",
+                                                "Extra Charged",
+                                                "Adjustment",
+                                                "Grand Total",
+                                                "Action"
+                                            ];
+                                            foreach ($columns as $index => $label) {
+                                                ?>
+                                                <li class="sortable-item">
+                                                    <div class="status-toggle modal-status d-flex justify-content-between align-items-center">
+                                                        <span class="status-label">
+                                                            <i data-feather="menu" class="feather-menu"></i> <?= htmlspecialchars($label) ?>
+                                                        </span>
+                                                        <input type="checkbox" 
+                                                               id="option<?= $index ?>" 
+                                                               name="<?= $index ?>" 
+                                                               data-column="<?= $index ?>" 
+                                                               class="check" 
+                                                               <?= checked($index, $report_config) ?>>
+                                                        <label for="option<?= $index ?>" class="checktoggle"></label>
+                                                    </div>
+                                                </li>
+                                            <?php } ?>
+                                            <li>
+                                                <button type="submit" class="btn btn-submit w-100" id="btn_column_datasets">Submit</button>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </form>
+
+                            </div>
+
+
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table datatable">
+                        <thead class="thead-light">
+                            <tr>
+                                <?php if ($report_config == null || $report_config[0] == 1) { ?> <th style="width: 20px">Sl No</th><?php } ?>
+                                <?php if ($report_config == null || $report_config[1] == 1) { ?> <th style="width: 100px;">Date</th><?php } ?>
+                                <?php if ($report_config == null || $report_config[2] == 1) { ?> <th style="width: 100px;">Invoice No</th><?php } ?>
+                                <?php if ($report_config == null || $report_config[3] == 1) { ?> <th>Party Name</th><?php } ?>
+                                <?php if ($report_config == null || $report_config[4] == 1) { ?> <th class="text-end" style="width: 100px;">Item Total</th><?php } ?>
+                                <?php if ($report_config == null || $report_config[5] == 1) { ?> <th class="text-end" style="width: 100px;">Discount</th><?php } ?>
+                                <?php if ($report_config == null || $report_config[6] == 1) { ?> <th class="text-end" style="width: 100px;">Taxable</th><?php } ?>
+                                <?php if ($report_config == null || $report_config[7] == 1) { ?> <th class="text-end" style="width: 100px;">Tax</th><?php } ?>
+                                <?php if ($report_config == null || $report_config[8] == 1) { ?> <th class="text-end" style="width: 100px;">Total Amount</th><?php } ?>
+                                <?php if ($report_config == null || $report_config[9] == 1) { ?> <th class="text-end" style="width: 100px;">Extra Charge</th><?php } ?>
+                                <?php if ($report_config == null || $report_config[10] == 1) { ?> <th class="text-end" style="width: 100px;">Adjustment</th><?php } ?>
+                                <?php if ($report_config == null || $report_config[11] == 1) { ?> <th class="text-end" style="width: 100px;">Grand Total</th><?php } ?>
+                                <?php if ($report_config == null || $report_config[12] == 1) { ?> <th class="text-center" style="width: 15px;">Action</th><?php } ?>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+        <?php require view_path . "/global/company_footer.php"; ?>
+
+</div>
+<?php require view_path . "/global/footer.php"; ?>
+
+
+
+
+<script>
+    let ledger = <?= json_encode($ledger) ?>;
+    let masterList = [];
+    
+    
+    
+    let config = <?php echo json_encode($report_config); ?>;
+    col_sl = config === null ? 1 : parseInt(config[0]);
+    col_date = config === null ? 1 : parseInt(config[1]);
+    col_invoice_no = config === null ? 1 : parseInt(config[2]);
+    col_party_name = config === null ? 1 : parseInt(config[3]);
+    col_item_total = config === null ? 1 : parseInt(config[4]);
+    col_discount = config === null ? 1 : parseInt(config[5]);
+    col_taxable = config === null ? 1 : parseInt(config[6]);
+    col_tax = config === null ? 1 : parseInt(config[7]);
+    col_total_amount = config === null ? 1 : parseInt(config[8]);
+    col_charged_amount = config === null ? 1 : parseInt(config[9]);
+    col_adjustment = config === null ? 1 : parseInt(config[10]);
+    col_grand_total = config === null ? 1 : parseInt(config[11]);
+    col_action = config === null ? 1 : parseInt(config[12]);
+
+
+
+    $(document).ready(() => {
+        load_master_by_date();
+        save_dataset_column();
+        changetabledata();
+        setupAutoDateRefresh();
+        
+        $('#generate-pdf').click(function () {
+            generatePDF();
+        });
+
+        $('#generate-excel').click(function () {
+            exportTableToExcel();
+        });
+        
+        $("#search").on("keyup", function () {
+            var value = $(this).val().toLowerCase();
+            $('.datatable').DataTable().search(value).draw();
+        });
+
+    });
+    
+    
+    
+    function setupAutoDateRefresh() {
+        let debounceTimer;
+        $("#DURATION_DATE").on('change input blur', function () {
+            const dateRange = $(this).val();
+            clearTimeout(debounceTimer);
+            if (dateRange && dateRange.includes(' - ')) {
+                debounceTimer = setTimeout(function () {
+                    console.log('Date range changed, loading data...');
+                    loadDataByDate();
+                }, 500); // 500ms delay
+            }
+        });
+
+        $("#DURATION_DATE").on('apply.daterangepicker', function (ev, picker) {
+            console.log('Date range applied, loading data...');
+            load_master_by_date();
+        });
+    }
+
+    
+    
+    
+    const changetabledata = () => {
+        $(document).on("change", ".check", function (e) {
+            console.log("clicked");
+            var getId = $(this).attr('id');
+            if ($(this).prop('checked')) {
+                $("#" + getId).val("1");
+            } else {
+                $("#" + getId).val("0");
+            }
+        });
+    };
+
+    const save_dataset_column = () => {
+
+        $(document).on("click", "#btn_column_datasets", function (e) {
+
+            e.preventDefault();
+
+            var checkboxes = $("input[type=checkbox]");
+            checkboxes.each(function () {
+                if (!$(this).is(':checked')) {
+                    $(this).after($('<input type="hidden" />').attr('name', this.name).val(0));
+                }
+            });
+
+            $.ajax({
+                url: "/api/tbl_config/setdata/<?=strtoupper(str_replace(' ', '_', $page_name));?>_PARTY_WISE_INVOICE",
+                type: 'POST',
+                data: $("#table_columns").serialize(),
+                headers: {
+                    'Authorization': `Bearer <?= Session::getAppKey() ?>`,
+                    'mid': `<?= Session::getCompanyId() ?>`,
+                    'uid': <?= Session::getAppUserId() ?>,
+                    'channel': 'WEB',
+                    'request-on': Date.now()
+                },
+                datatype: "json",
+                success: function (data) {
+                    window.location.reload();
+                    let resp = JSON.parse(data);
+                    console.log(resp);
+                }
+
+            });
+        });
+    };
+
+
+    const load_master_by_date = () => {
+        const dateRange = $("#DURATION_DATE").val();
+        if (!dateRange) {
+            toastr.warning("Please enter a date range!", "Form validation", {closeButton: true, tapToDismiss: false});
+            return;
+        }
+        const array = splitting_the_date_range(dateRange);
+        if (!array) {
+            toastr.warning("Invalid date range. Please enter a valid date range in the format MM/DD/YYYY - MM/DD/YYYY.", "Form validation", {closeButton: true, tapToDismiss: false});
+            return;
+        }
+        $.ajax({
+            url: "/api/voucher_report/partywise_invoice",
+            type: "POST",
+            data: {START_DATE: array[0], END_DATE: array[1], LEDGER_ID: ledger.ID, VCH_TYPE: "<?=strtoupper(str_replace(' ', ' ', $page_name));?>"},
+            headers: {
+                'Authorization': 'Bearer <?= Session::getAppKey() ?>',
+                'mid': '<?= Session::getCompanyId() ?>',
+                'uid': <?= Session::getAppUserId() ?>,
+                'channel': 'WEB',
+                'request-on': Date.now(),
+                'contentType': 'application/json'
+            },
+            success: (resp) => {
+                let json = JSON.parse(resp);
+                let success = parseInt(json.SUCCESS);
+                masterList = success > 0 ? json.RS : [];
+                updateDataTable();
+            }
+        });
+    };
+
+
+    function updateDataTable() {
+        let table = $('.datatable').DataTable();
+        table.clear();
+
+        // Get selected party from filter
+        const selectedParty = $("#PARTY_FILTER").val();
+
+        // Filter masterList by selected party if any
+        let filteredList = masterList;
+        if (selectedParty) {
+            filteredList = masterList.filter(row => row.LEDGER_NAME === selectedParty);
+        }
+
+        for (let i = 0; i < filteredList.length; i++) {
+            let rowData = filteredList[i];
+            let date = millisToDate(rowData.LONGDATE * 1000);
+
+            let newRow = [];
+
+            // Dynamically add data to the row based on config
+            if (col_sl === 1)
+                newRow.push(i + 1);
+            if (col_date === 1)
+                newRow.push(date);
+            if (col_invoice_no === 1)
+                newRow.push(rowData.VCH_NO);
+            if (col_party_name === 1)
+                newRow.push(rowData.LEDGER_NAME);
+            if (col_item_total === 1)
+                newRow.push(parseFloat(rowData.SUM_TREAD_DISCOUNT_EXCL_TAX).toFixed(2));
+            if (col_discount === 1)
+                newRow.push(parseFloat(rowData.CASH_DISC_AMOUNT).toFixed(2));
+            if (col_taxable === 1)
+                newRow.push(parseFloat(rowData.TAXABLE_VALUE).toFixed(2));
+            if (col_tax === 1)
+                newRow.push(parseFloat(rowData.TAX_AMOUNT).toFixed(2));
+            if (col_total_amount === 1)
+                newRow.push(parseFloat(rowData.TOTAL_AMOUNT).toFixed(2));
+            if (col_charged_amount === 1)
+                newRow.push(parseFloat(rowData.EXTRA_CHARGE).toFixed(2));
+            if (col_adjustment === 1)
+                newRow.push(parseFloat(rowData.ADJUSTMENT).toFixed(2));
+            if (col_grand_total === 1)
+                newRow.push(parseFloat(rowData.GRAND_TOTAL).toFixed(2));
+            if (col_action === 1)
+                newRow.push(`<td class="text-center">
+                <a class="action-set" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="true">
+                    <i class="fa fa-ellipsis-v" aria-hidden="true"></i>
+                </a>
+                <ul class="dropdown-menu">
+                    <li>
+                        <a href="javascript:void(0);" class="dropdown-item" onclick="editBtnClick(${rowData.ID})"><img src="/assets/img/icons/edit.svg" class="me-2" alt="img">View Invoice</a>
+                    </li>   
+                    <li>
+                        <a href="javascript:void(0);" class="dropdown-item" onclick="printInvoice('${rowData.UUID}')"><img src="/assets/img/icons/eye1.svg" class="me-2" alt="img">Print Invoice</a>
+                    </li>
+                                                 
+                </ul>
+            </td>`);
+
+            // Add the new row to the table
+            let addedNode = table.row.add(newRow).draw(false).node();
+            $(addedNode).attr('title', `Double-click on the invoice you want to edit`);
+            $(addedNode).on('dblclick', function () {
+                rowClicked(rowData);
+            });
+
+            // --- CORRECTED STYLING LOGIC ---
+            // Keep track of the current visible column index
+            let visibleColumnIndex = 0;
+
+            if (col_sl === 1)
+                visibleColumnIndex++;
+            if (col_date === 1)
+                visibleColumnIndex++;
+            if (col_invoice_no === 1)
+                visibleColumnIndex++;
+            if (col_party_name === 1)
+                visibleColumnIndex++;
+
+            // Apply 'text-end' for numeric columns
+            if (col_item_total === 1) {
+                $(table.cell(i, visibleColumnIndex).node()).addClass('text-end');
+                visibleColumnIndex++;
+            }
+            if (col_discount === 1) {
+                $(table.cell(i, visibleColumnIndex).node()).addClass('text-end');
+                visibleColumnIndex++;
+            }
+            if (col_taxable === 1) {
+                $(table.cell(i, visibleColumnIndex).node()).addClass('text-end');
+                visibleColumnIndex++;
+            }
+            if (col_tax === 1) {
+                $(table.cell(i, visibleColumnIndex).node()).addClass('text-end');
+                visibleColumnIndex++;
+            }
+            if (col_total_amount === 1) {
+                $(table.cell(i, visibleColumnIndex).node()).addClass('text-end');
+                visibleColumnIndex++;
+            }
+            if (col_charged_amount === 1) {
+                $(table.cell(i, visibleColumnIndex).node()).addClass('text-end');
+                visibleColumnIndex++;
+            }
+            if (col_adjustment === 1) {
+                $(table.cell(i, visibleColumnIndex).node()).addClass('text-end');
+                visibleColumnIndex++;
+            }
+            if (col_grand_total === 1) {
+                $(table.cell(i, visibleColumnIndex).node()).addClass('text-end');
+                visibleColumnIndex++;
+            }
+
+            // Apply 'text-center' for the action column
+            if (col_action === 1) {
+                $(table.cell(i, visibleColumnIndex).node()).addClass('text-center');
+                visibleColumnIndex++;
+            }
+
+            $(addedNode).tooltip();
+        }
+
+        table.draw(); // Redraw the table once at the end for better
+        // Update counters (TOTAL_LEDGER must be int)
+        let invoiceCount = filteredList.length; // Use filteredList for count
+        let totalItem = filteredList.reduce((acc, row) => acc + (parseFloat(row.SUM_TREAD_DISCOUNT_EXCL_TAX) || 0), 0);
+        let totalDisc = filteredList.reduce((acc, row) => acc + (parseFloat(row.CASH_DISC_AMOUNT) || 0), 0);
+        let totalTaxAble = filteredList.reduce((acc, row) => acc + (parseFloat(row.TAXABLE_VALUE) || 0), 0);
+        let totalAdj = filteredList.reduce((acc, row) => acc + (parseFloat(row.TAX_AMOUNT) || 0), 0);
+        let totalGrand = filteredList.reduce((acc, row) => acc + (parseFloat(row.GRAND_TOTAL) || 0), 0);
+
+        let amounts = [
+            parseInt(invoiceCount), // TOTAL_LEDGER as int
+            totalItem.toFixed(2),
+            totalDisc.toFixed(2),
+            totalTaxAble.toFixed(2),
+            totalAdj.toFixed(2),
+            totalGrand.toFixed(2)
+        ];
+        $('.counters').each((index, elem) => $(elem).attr('data-count', amounts[index]));
+        countersTimer();
+    }
+
+
+
+    function generatePDF() {
+        const {jsPDF} = window.jspdf;
+        const doc = new jsPDF('landscape', 'mm', 'a4');
+
+        const dateRange = $("#DURATION_DATE").val();
+        if (!dateRange) {
+            toastr.warning("Please enter a date range!", "Form validation", {closeButton: true, tapToDismiss: false});
+            return;
+        }
+        const array = splitting_the_date_range(dateRange);
+        if (!array) {
+            toastr.warning("Invalid date range. Please enter a valid date range in the format MM/DD/YYYY - MM/DD/YYYY.", "Form validation", {closeButton: true, tapToDismiss: false});
+            return;
+        }
+
+        const fromDate = array[0];
+        const toDate = array[1];
+        const companyName = "<?= Session::getCompanyName() ?>";
+        const ledgerName = "<?= $ledger["LEDGER_NAME"] ?>";
+
+        doc.setFontSize(16);
+        doc.setFont('helvetica', 'bold');
+        doc.text('<?=strtoupper(str_replace(" ", " ", $page_name));?> REPORT', doc.internal.pageSize.getWidth() / 2, 15, {align: 'center'});
+
+        doc.setFontSize(14);
+        doc.text(companyName, doc.internal.pageSize.getWidth() / 2, 24, {align: 'center'});
+
+        doc.setFontSize(12);
+        doc.text(`Ledger: ${ledgerName}`, doc.internal.pageSize.getWidth() / 2, 32, {align: 'center'});
+
+        doc.setFontSize(10);
+        doc.text(`Date From: ${fromDate}`, 14, 38);
+        doc.text(`Date To: ${toDate}`, doc.internal.pageSize.getWidth() - 14, 38, {align: 'right'});
+
+        const startY = 43;
+
+        // Build columns dynamically based on config
+        const columns = [];
+        const numericKeys = [
+            'ITEM_TOTAL', 'DISCOUNT_AMOUNT', 'TAXABLE_VALUE', 'TAX_AMOUNT',
+            'TOTAL_AMOUNT', 'EXTRA_CHARGE', 'ADJUSTMENT', 'GRAND_TOTAL'
+        ];
+        if (col_sl) columns.push({header: 'SL NO', dataKey: 'sl_no'});
+        if (col_date) columns.push({header: 'Date', dataKey: 'date'});
+        if (col_invoice_no) columns.push({header: 'Invoice No', dataKey: 'VCH_NO'});
+        if (col_party_name) columns.push({header: 'Ledger A/C', dataKey: 'LEDGER_NAME'});
+        if (col_item_total) columns.push({header: 'Item Total', dataKey: 'ITEM_TOTAL'});
+        if (col_discount) columns.push({header: 'Discount', dataKey: 'DISCOUNT_AMOUNT'});
+        if (col_taxable) columns.push({header: 'Taxable Amt', dataKey: 'TAXABLE_VALUE'});
+        if (col_tax) columns.push({header: 'Tax Amt', dataKey: 'TAX_AMOUNT'});
+        if (col_total_amount) columns.push({header: 'Total Amount', dataKey: 'TOTAL_AMOUNT'});
+        if (col_charged_amount) columns.push({header: 'Extra Charge', dataKey: 'EXTRA_CHARGE'});
+        if (col_adjustment) columns.push({header: 'Adjustment', dataKey: 'ADJUSTMENT'});
+        if (col_grand_total) columns.push({header: 'Grand Total', dataKey: 'GRAND_TOTAL'});
+
+        // Build row data
+        const rows = masterList.map((item, index) => {
+            const row = {};
+            if (col_sl) row.sl_no = index + 1;
+            if (col_date) row.date = new Date(item.LONGDATE * 1000).toLocaleDateString();
+            if (col_invoice_no) row.VCH_NO = item.VCH_NO;
+            if (col_party_name) row.LEDGER_NAME = item.LEDGER_NAME;
+            if (col_item_total) row.ITEM_TOTAL = parseFloat(item.SUM_TREAD_DISCOUNT_EXCL_TAX || item.ITEM_TOTAL || 0).toFixed(2);
+            if (col_discount) row.DISCOUNT_AMOUNT = parseFloat(item.CASH_DISC_AMOUNT || item.DISCOUNT_AMOUNT || 0).toFixed(2);
+            if (col_taxable) row.TAXABLE_VALUE = parseFloat(item.TAXABLE_VALUE || 0).toFixed(2);
+            if (col_tax) row.TAX_AMOUNT = parseFloat(item.TAX_AMOUNT || 0).toFixed(2);
+            if (col_total_amount) row.TOTAL_AMOUNT = parseFloat(item.TOTAL_AMOUNT || 0).toFixed(2);
+            if (col_charged_amount) row.EXTRA_CHARGE = parseFloat(item.EXTRA_CHARGE || 0).toFixed(2);
+            if (col_adjustment) row.ADJUSTMENT = parseFloat(item.ADJUSTMENT || 0).toFixed(2);
+            if (col_grand_total) row.GRAND_TOTAL = parseFloat(item.GRAND_TOTAL || 0).toFixed(2);
+            return row;
+        });
+
+        // Compute totals for all visible numeric fields
+        const totals = {};
+        if (col_item_total)
+            totals.ITEM_TOTAL = masterList.reduce((a, b) => a + parseFloat(b.SUM_TREAD_DISCOUNT_EXCL_TAX || b.ITEM_TOTAL || 0), 0).toFixed(2);
+        if (col_discount)
+            totals.DISCOUNT_AMOUNT = masterList.reduce((a, b) => a + parseFloat(b.CASH_DISC_AMOUNT || b.DISCOUNT_AMOUNT || 0), 0).toFixed(2);
+        if (col_taxable)
+            totals.TAXABLE_VALUE = masterList.reduce((a, b) => a + parseFloat(b.TAXABLE_VALUE || 0), 0).toFixed(2);
+        if (col_tax)
+            totals.TAX_AMOUNT = masterList.reduce((a, b) => a + parseFloat(b.TAX_AMOUNT || 0), 0).toFixed(2);
+        if (col_total_amount)
+            totals.TOTAL_AMOUNT = masterList.reduce((a, b) => a + parseFloat(b.TOTAL_AMOUNT || 0), 0).toFixed(2);
+        if (col_charged_amount)
+            totals.EXTRA_CHARGE = masterList.reduce((a, b) => a + parseFloat(b.EXTRA_CHARGE || 0), 0).toFixed(2);
+        if (col_adjustment)
+            totals.ADJUSTMENT = masterList.reduce((a, b) => a + parseFloat(b.ADJUSTMENT || 0), 0).toFixed(2);
+        if (col_grand_total)
+            totals.GRAND_TOTAL = masterList.reduce((a, b) => a + parseFloat(b.GRAND_TOTAL || 0), 0).toFixed(2);
+
+        // Build footer row
+        const footRow = [];
+        columns.forEach(col => {
+            switch (col.dataKey) {
+                case 'sl_no':
+                    footRow.push('Total');
+                    break;
+                case 'ITEM_TOTAL':
+                    footRow.push(totals.ITEM_TOTAL || '');
+                    break;
+                case 'DISCOUNT_AMOUNT':
+                    footRow.push(totals.DISCOUNT_AMOUNT || '');
+                    break;
+                case 'TAXABLE_VALUE':
+                    footRow.push(totals.TAXABLE_VALUE || '');
+                    break;
+                case 'TAX_AMOUNT':
+                    footRow.push(totals.TAX_AMOUNT || '');
+                    break;
+                case 'TOTAL_AMOUNT':
+                    footRow.push(totals.TOTAL_AMOUNT || '');
+                    break;
+                case 'EXTRA_CHARGE':
+                    footRow.push(totals.EXTRA_CHARGE || '');
+                    break;
+                case 'ADJUSTMENT':
+                    footRow.push(totals.ADJUSTMENT || '');
+                    break;
+                case 'GRAND_TOTAL':
+                    footRow.push(totals.GRAND_TOTAL || '');
+                    break;
+                default:
+                    footRow.push('');
+            }
+        });
+
+        // Set column styles for right alignment of numeric columns
+        const columnStyles = {};
+        columns.forEach((col, idx) => {
+            if (numericKeys.includes(col.dataKey)) {
+                columnStyles[idx] = {halign: 'right'};
+            }
+        });
+
+        doc.autoTable({
+            columns: columns,
+            body: rows,
+            startY: startY,
+            styles: {fontSize: 8, lineWidth: 0.1, lineColor: [0, 0, 0]},
+            theme: 'striped',
+            headStyles: {fillColor: [221, 221, 221], textColor: 0},
+            alternateRowStyles: {fillColor: [245, 245, 245]},
+            foot: [footRow],
+            footStyles: {fillColor: [245, 245, 245], textColor: 0, fontStyle: 'bold', halign: 'right'},
+            columnStyles: columnStyles
+        });
+
+        const fileName = `<?=strtoupper(str_replace(' ', '_', $page_name));?>_REPORT_${fromDate}_to_${toDate}.pdf`;
+        doc.save(fileName);
+    }
+
+    function exportTableToExcel() {
+        const dateRange = $("#DURATION_DATE").val();
+        if (!dateRange) {
+            toastr.warning("Please enter a date range!", "Form validation", {closeButton: true, tapToDismiss: false});
+            return;
+        }
+
+        const array = splitting_the_date_range(dateRange);
+        if (!array) {
+            toastr.warning("Invalid date range. Please enter a valid date range in the format MM/DD/YYYY - MM/DD/YYYY.", "Form validation", {closeButton: true, tapToDismiss: false});
+            return;
+        }
+
+        const fromDate = array[0];
+        const toDate = array[1];
+
+        // Build columns dynamically based on config
+        const columns = [];
+        if (col_sl) columns.push('SL NO');
+        if (col_date) columns.push('Date');
+        if (col_invoice_no) columns.push('Invoice No');
+        if (col_party_name) columns.push('Ledger A/C');
+        if (col_item_total) columns.push('Item Total');
+        if (col_discount) columns.push('Discount');
+        if (col_taxable) columns.push('Taxable Amt');
+        if (col_tax) columns.push('Tax Amt');
+        if (col_total_amount) columns.push('Total Amount');
+        if (col_charged_amount) columns.push('Extra Charge');
+        if (col_adjustment) columns.push('Adjustment');
+        if (col_grand_total) columns.push('Grand Total');
+
+        // Build row data
+        const rows = masterList.map((item, index) => {
+            const row = {};
+            let colIdx = 0;
+            if (col_sl) row[columns[colIdx++]] = index + 1;
+            if (col_date) row[columns[colIdx++]] = new Date(item.LONGDATE * 1000).toLocaleDateString();
+            if (col_invoice_no) row[columns[colIdx++]] = item.VCH_NO;
+            if (col_party_name) row[columns[colIdx++]] = item.LEDGER_NAME;
+            if (col_item_total) row[columns[colIdx++]] = parseFloat(item.SUM_TREAD_DISCOUNT_EXCL_TAX || item.ITEM_TOTAL || 0).toFixed(2);
+            if (col_discount) row[columns[colIdx++]] = parseFloat(item.CASH_DISC_AMOUNT || item.DISCOUNT_AMOUNT || 0).toFixed(2);
+            if (col_taxable) row[columns[colIdx++]] = parseFloat(item.TAXABLE_VALUE || 0).toFixed(2);
+            if (col_tax) row[columns[colIdx++]] = parseFloat(item.TAX_AMOUNT || 0).toFixed(2);
+            if (col_total_amount) row[columns[colIdx++]] = parseFloat(item.TOTAL_AMOUNT || 0).toFixed(2);
+            if (col_charged_amount) row[columns[colIdx++]] = parseFloat(item.EXTRA_CHARGE || 0).toFixed(2);
+            if (col_adjustment) row[columns[colIdx++]] = parseFloat(item.ADJUSTMENT || 0).toFixed(2);
+            if (col_grand_total) row[columns[colIdx++]] = parseFloat(item.GRAND_TOTAL || 0).toFixed(2);
+            return row;
+        });
+
+        const worksheet = XLSX.utils.json_to_sheet(rows, {header: columns});
+
+        // Calculate totals based on config
+        const totals = [];
+        let colIdx = 0;
+        if (col_sl) totals.push('Total');
+        if (col_date) totals.push('');
+        if (col_invoice_no) totals.push('');
+        if (col_party_name) totals.push('');
+        if (col_item_total) totals.push(masterList.reduce((acc, row) => acc + parseFloat(row.SUM_TREAD_DISCOUNT_EXCL_TAX || row.ITEM_TOTAL || 0), 0).toFixed(2));
+        if (col_discount) totals.push(masterList.reduce((acc, row) => acc + parseFloat(row.CASH_DISC_AMOUNT || row.DISCOUNT_AMOUNT || 0), 0).toFixed(2));
+        if (col_taxable) totals.push(masterList.reduce((acc, row) => acc + parseFloat(row.TAXABLE_VALUE || 0), 0).toFixed(2));
+        if (col_tax) totals.push(masterList.reduce((acc, row) => acc + parseFloat(row.TAX_AMOUNT || 0), 0).toFixed(2));
+        if (col_total_amount) totals.push(masterList.reduce((acc, row) => acc + parseFloat(row.TOTAL_AMOUNT || 0), 0).toFixed(2));
+        if (col_charged_amount) totals.push(masterList.reduce((acc, row) => acc + parseFloat(row.EXTRA_CHARGE || 0), 0).toFixed(2));
+        if (col_adjustment) totals.push(masterList.reduce((acc, row) => acc + parseFloat(row.ADJUSTMENT || 0), 0).toFixed(2));
+        if (col_grand_total) totals.push(masterList.reduce((acc, row) => acc + parseFloat(row.GRAND_TOTAL || 0), 0).toFixed(2));
+
+        // Add total row at the bottom
+        XLSX.utils.sheet_add_aoa(worksheet, [totals], {origin: -1});
+
+        // Apply right alignment to numeric columns (for supported viewers)
+        columns.forEach((col, idx) => {
+            if (['Item Total', 'Discount', 'Taxable Amt', 'Tax Amt', 'Total Amount', 'Extra Charge', 'Adjustment', 'Grand Total'].includes(col)) {
+                const colLetter = XLSX.utils.encode_col(idx);
+                const lastRow = rows.length + 1;
+                worksheet[`${colLetter}${lastRow}`] = worksheet[`${colLetter}${lastRow}`] || {};
+                worksheet[`${colLetter}${lastRow}`].s = {alignment: {horizontal: "right"}};
+            }
+        });
+
+        // Add ledger name to the header row (above the table)
+        XLSX.utils.sheet_add_aoa(worksheet, [
+            [`Ledger Name: ${ledger.LEDGER_NAME}`]
+        ], {origin: "A1"});
+
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "<?= $page_name ?> Report");
+
+        const fileName = `<?=strtoupper(str_replace(' ', '_', $page_name));?>_REPORT_${fromDate}_to_${toDate}.xlsx`;
+        XLSX.writeFile(workbook, fileName);
+    }
+
+
+    const rowClicked = (row) => {
+
+        console.log(row);
+      
+            window.location = "/voucher/<?= strtolower(str_replace(' ', '_', $page_name));?>/" + row.ID;
+        
+    }
+    
+    
+    
+    const editBtnClick = (id) => {
+            window.location = "/voucher/<?= strtolower(str_replace(' ', '_', $page_name));?>/" + id;
+    }
+    
+    
+    
+const millisToDate = (longDate) => {
+    // Check if longDate is a valid number
+    if (isNaN(longDate) || typeof longDate !== 'number') {
+        return "00-00-0000";
+    }
+
+    var date = new Date(longDate);
+
+
+    // Check if the created date is valid
+    if (isNaN(date.getTime())) {
+        return "00-00-0000";
+    }
+
+    var day = ("0" + date.getDate()).slice(-2);
+    var month = ("0" + (date.getMonth() + 1)).slice(-2); // Months are zero-based
+    var year = date.getFullYear();
+
+    var formattedDate = day + '-' + month + '-' + year;
+
+    return formattedDate;
+};
+
+</script>

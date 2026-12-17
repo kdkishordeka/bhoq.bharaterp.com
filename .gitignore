@@ -1,0 +1,26 @@
+# Runtime data
+/app/storage/auth/*
+!/app/storage/auth/.htaccess
+/app/storage/reminder/*
+!/app/storage/reminder/.htaccess
+/uploads/*
+!/uploads/.htaccess
+/media/
+/app/req/webhook_log.txt
+*.log
+error_log
+
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+!.env.*.example
+
+# Local tools and OS files
+/.codex-attachments/
+/nbproject/private/
+.DS_Store
+Desktop.ini
+Thumbs.db

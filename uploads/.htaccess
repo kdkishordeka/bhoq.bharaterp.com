@@ -1,0 +1,10 @@
+Options -Indexes -ExecCGI
+SetHandler default-handler
+
+<FilesMatch "(?i)^(?![a-z0-9_-][a-z0-9_.-]*\.(?:jpg|jpeg|png|gif|webp|bmp|pdf)$)">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

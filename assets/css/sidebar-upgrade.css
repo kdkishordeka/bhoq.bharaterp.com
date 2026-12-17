@@ -1,0 +1,80 @@
+.sidebar {
+    background: #fff;
+    border-right: 1px solid #e5e7eb;
+    box-shadow: 8px 0 24px rgba(15, 23, 42, 0.04);
+}
+
+.sidebar .sidebar-logo {
+    border-bottom: 1px solid #eef2f7;
+}
+
+.sidebar .sidebar-menu {
+    padding: 18px 14px;
+}
+
+.sidebar .sidebar-menu .submenu-open ul {
+    border-bottom-color: #eef2f7;
+}
+
+.sidebar .sidebar-menu .submenu-open ul li a {
+    min-height: 40px;
+    border-radius: 8px;
+    padding: 9px 12px;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.sidebar .sidebar-menu .submenu-open ul li a:hover {
+    background: #f8fafc;
+    transform: translateX(2px);
+}
+
+.sidebar .sidebar-menu .submenu-open ul li a span,
+.sidebar .sidebar-menu .submenu-open ul li a i {
+    transition: color 0.18s ease;
+}
+
+.sidebar .sidebar-menu > ul > li > ul > li.submenu > a.subdrop,
+.sidebar .sidebar-menu > ul > li > ul > li.active > a {
+    background: rgba(254, 159, 67, 0.12);
+    color: #2D0160;
+    font-weight: 600;
+    position: relative;
+}
+
+.sidebar .sidebar-menu > ul > li > ul > li.submenu > a.subdrop span,
+.sidebar .sidebar-menu > ul > li > ul > li.submenu > a.subdrop i,
+.sidebar .sidebar-menu > ul > li > ul > li.active > a span,
+.sidebar .sidebar-menu > ul > li > ul > li.active > a i {
+    color: #fe9f43;
+}
+
+.sidebar .sidebar-menu > ul > li > ul > li.submenu > a.subdrop::before,
+.sidebar .sidebar-menu > ul > li > ul > li.active > a::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: #fe9f43;
+}
+
+.sidebar .sidebar-menu .submenu-open .submenu ul {
+    margin-left: 12px;
+    padding-left: 12px;
+    border-left: 1px solid #e5e7eb;
+}
+
+.sidebar .sidebar-menu .submenu-open .submenu ul li a {
+    padding-left: 14px;
+    color: #64748b;
+}
+
+.sidebar .sidebar-menu .submenu-open .submenu ul li a::after {
+    display: none;
+}
+
+.sidebar .sidebar-menu .menu-arrow {
+    background: #f1f5f9;
+}
